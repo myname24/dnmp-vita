@@ -1,75 +1,51 @@
-# Duke Nukem: Manhattan Project — PS Vita tester alpha.1
+# Duke Nukem: Manhattan Project — PS Vita (0.9 beta)
 
-**Status: experimental tester alpha.** The VPK is available in [release V0.0.1](https://github.com/myname24/dnmp-vita/releases/tag/V0.0.1).
+**Status: public beta.** Download the VPK from the [latest release](https://github.com/myname24/dnmp-vita/releases/latest).
 
-Experimental port of the original iOS ARMv7 build. This public repository contains the tester instructions and
-image-preparation scripts. The port's runtime source code and development history remain private.
-No original game data is included.
+A loader that runs the original iOS (ARMv7) version of Duke Nukem: Manhattan Project natively on the PS Vita. This
+repository contains the instructions and the game-image preparation scripts. **No original game data is included.**
 
-This is a compatibility/testing alpha, not a finished release. Earlier builds have been tested on a real Vita,
-including levels and the helicopter boss. The new light/full profiling build has passed PC/ARM safety checks;
-its profiling overhead and compatibility still need real-device feedback. Sustained 25 FPS combat is not assured.
+Most of the game runs at 25–30+ fps; big fights and rain levels can drop to about 18–22 fps. The full game has not
+been played through end to end yet, so please report problems (see below).
 
-## Requirements and installation
+## Requirements
 
-- A homebrew-enabled PS Vita, VitaShell and a working kubridge.skprx setup (the development baseline uses v0.3.1).
-- libshacccg.suprx extracted/installed for vitaGL on your own console.
-- Your own supported original iOS 1.0.11 game files, plus a locally prepared dnmp_ios.img from that exact ARMv7 binary.
-  The PC/Steam game files are not compatible with this loader.
+- A homebrew-enabled PS Vita (HENkaku/Ensō; tested on firmware 3.65) and VitaShell.
+- [kubridge](https://github.com/bythos14/kubridge/releases) v0.3.1 or newer under `*KERNEL` in `ur0:tai/config.txt`.
+- `libshacccg.suprx` extracted/installed on your own console (needed by vitaGL).
+- Your own iOS game, **version 1.0.11**, with a decrypted ARMv7 executable. The PC/Steam files are not compatible.
+- A PC with Python 3 (once, to prepare the game image).
 
-**Generate your game image locally using [the preparation tools](https://github.com/myname24/dnmp-vita/tree/main/tools/data-prep).** New installations
-require this image; extracting an IPA alone is not enough. The tools require Python 3 without additional packages.
-Do not obtain or share a prebuilt game image or the original game data through this repository or its issue reports.
+## Installation
 
-1. Back up your existing saves/data before testing. Keep Documents/ and your game configuration.
-2. Put the contents of your supported DukeNukemMP.app folder and your locally prepared dnmp_ios.img in
-   ux0:data/dnmp_ios/. Keep the original subfolder structure (including duke/, data/ and sys/ where present).
-3. Install dnmp-vita-alpha.1.vpk using VitaShell. If upgrading an existing working installation, install the VPK
-   only; there is no game-image change in this alpha.
-4. Start the game. Menus use the front touchscreen. Use the same graphics settings when comparing performance.
-
-Runtime projects: [kubridge](https://github.com/bythos14/kubridge) and [vitaGL](https://github.com/Rinnegatamante/vitaGL).
-This package does not include game assets, the game image or console system modules.
-
-## Data preparation for a fresh installation
-
-1. Use your own supported iOS version 1.0.11 game files. The executable must contain usable, decrypted ARMv7
-   code. Other versions and PC/Steam files are not supported by this build.
-2. Extract the IPA as a ZIP archive and locate `Payload/DukeNukemMP.app/`.
-3. Download the repository ZIP and extract it, or download the three Python files in `tools/data-prep/`.
-   Keep them together. Open a terminal in that folder and generate the image, replacing the generic input path:
+1. **Prepare the game image** with [the preparation tools](https://github.com/myname24/dnmp-vita/tree/main/tools/data-prep)
+   (Python 3, no extra packages). Extract your IPA as a ZIP, then:
 
    Windows PowerShell:
    ```powershell
    py -3 prepare_image.py "C:\path\to\Payload\DukeNukemMP.app\DukeNukemMP" --output-dir output
    ```
-
    Linux/macOS/WSL:
    ```bash
    python3 prepare_image.py "/path/to/Payload/DukeNukemMP.app/DukeNukemMP" --output-dir output
    ```
+   The script accepts only the exact supported executable and writes `output/dnmp_ios.img`. It does not decrypt anything.
 
-   The image is written to `output/dnmp_ios.img`. The wrapper checks the exact supported ARMv7 slice,
-   rejects encrypted inputs and preserves existing output files. The converter does not decrypt executables.
-   The generated imports header is a preparation output and does not need to be copied to the Vita.
-4. Copy the **contents** of `DukeNukemMP.app/` and the generated `dnmp_ios.img` into `ux0:data/dnmp_ios/`.
-   Preserve the original filenames and directory structure. Do not add a nested `DukeNukemMP.app/` folder.
-
+2. **Copy to the Vita**: the **contents** of `Payload/DukeNukemMP.app/` plus `output/dnmp_ios.img` into
+   `ux0:data/dnmp_ios/`, keeping the original folders (no nested `DukeNukemMP.app/`):
    ```text
    ux0:data/dnmp_ios/
    ├── dnmp_ios.img
    ├── DukeNukemMP
-   ├── prism3d.ini
    ├── duke/
    ├── data/
    ├── sys/
    └── other original app files
    ```
+3. **Install the VPK** with VitaShell and start **Duke Nukem: Manhattan Project**.
 
-5. Install the VPK through VitaShell after configuring the runtime requirements above. For an existing working
-   installation, install only the new VPK; preserve `Documents/`, your configuration and the existing game image.
-6. Launch with `fullprofile.txt` absent for normal testing. After exiting, collect the session folder identified
-   by `ux0:data/dnmp_ios/latest_report.txt` as described below.
+Upgrading from an alpha: install the new VPK only. Keep `Documents/` (your saves), your configuration and the existing
+`dnmp_ios.img` (unchanged since the alpha).
 
 ## Controls
 
@@ -85,67 +61,55 @@ This package does not include game assets, the game image or console system modu
 | Start | Pause / back |
 | Front touchscreen | Menu selection and touch controls |
 
-## Light profiling is the default
+## What's new in 0.9 beta
 
-Leave ux0:data/dnmp_ios/fullprofile.txt absent for normal alpha testing.
-Light mode records frame-time summaries, slow frames, optimization status and coarse render/audio statistics.
-It does not walk the game stack. Reports are prepared in a background thread; the game thread queues bounded
-records and never waits for report queue space. No data is uploaded automatically.
+- Faster: more of the game's hot code translated to native ARM, NEON maths, multi-core vertex work.
+- Automatic quality scaling: when the frame rate drops, rain density, shadows, effects and then draw distance are
+  lowered one step at a time and restored when it recovers (`adaptive.txt`, `noadapt.txt`).
+- Far fewer sound hitches: short sounds are decoded once and kept in RAM, and the sounds you have heard are remembered
+  (`sndwarm.txt`) and prepared in the background at the next start.
+- Smoother autosaves (no save-thumbnail writes).
+- Fixed: characters and enemies drawn black or too dark.
+- Quiet logging by default: one small `log.txt`, nothing piling up on the memory card.
 
-Frame summaries include approximate p50/p95/p99 of end-to-end frame cadence, using 1 ms buckets. They include
-menus, pauses and loading; tell us which part of your session was actual gameplay. The overflow bucket is explicitly
-labelled. Existing low-level counters and graphics diagnostics still have some cost: zero overhead is not claimed.
+## Known issues
 
-## Enable full profiling when investigating a problem
+- Big fights and rain levels can drop to about 18–22 fps.
+- Short freezes (up to ~0.5 s) when music or ambience starts, and the first time a sound effect is ever played.
+- Level loads take several seconds.
+- Not yet played through end to end; an episode 1 → 2 transition warning was seen in the log while play continued.
 
-1. Create an empty file named fullprofile.txt in ux0:data/dnmp_ios/.
-2. Fully close and relaunch the game. The session log must say mode full.
-3. Reproduce the problem, then close the game and collect that session's reports.
-4. Delete fullprofile.txt and relaunch to return to light mode.
+## Options
 
-Full mode targets 250 stack samples/second in a background thread below the audio decoder's priority. It also
-records detailed hot.txt output and analyzes slow frames in the background. It remains enabled for that launch;
-it does not automatically stop after 60 seconds. Capture only the useful reproduction, usually 1–2 minutes.
+Empty (or one-line) files in `ux0:data/dnmp_ios/`:
 
-Full mode enables float-helper caller tracking unless the older nofloatprof.txt override is present. Keep that
-file absent for the deepest profiling, or keep it present to retain plain float helpers while collecting stack
-samples. Full mode can affect FPS and scheduling; compare normal-play FPS using light mode, not full captures.
-Samples identify recorded call sites/stack chains, not the exact running instruction. Target rate is not guaranteed.
+| File | Effect |
+| --- | --- |
+| `adaptive.txt` | `<target fps> <highest level 0-6>`, default `25 6`; `25 0` keeps full quality |
+| `noadapt.txt` | no automatic quality changes |
+| `rain.txt` | rain density in percent (1–99) |
+| `nosndwarm.txt` | do not remember / prepare sound effects |
+| `diagnostics.txt` | detailed per-launch reports for bug reports |
 
-## Send a tester report
+## Reporting a problem
 
-Each launch writes a separate folder under ux0:data/dnmp_ios/reports/session-.../.
-The file ux0:data/dnmp_ios/latest_report.txt identifies the newest folder. Older root-level log.txt/hot.txt files
-from earlier builds are not this alpha's reports.
+Open an issue at https://github.com/myname24/dnmp-vita/issues with:
+- `ux0:data/dnmp_ios/log.txt` (this launch) or `log_prev.txt` (the launch before a crash);
+- Vita model/firmware, plugins, episode/level and steps to reproduce; crash, visuals, sound, low fps or stutter.
 
-Copy/ZIP the entire relevant session folder after exiting the game. It contains log.txt, stdout.txt, stderr.txt,
-and hot.txt. In light mode hot.txt contains a status header, not a detailed profile. Include any Vita crash dump
-separately if available. A crash can lose the final buffered messages; absence of a logged error does not rule it out.
+For a detailed report, create an empty `diagnostics.txt`, reproduce the problem, exit, and ZIP the folder named in
+`ux0:data/dnmp_ios/latest_report.txt` (under `reports/`). Delete `diagnostics.txt` afterwards: it writes much more to
+the card. `fullprofile.txt` adds a CPU profile on top (for developers; it slows the game down).
 
-Open an issue at https://github.com/myname24/dnmp-vita/issues and include:
-- Alpha version and the session folder name, Vita model/firmware, and relevant plugins/clock overrides.
-- Episode, level/checkpoint and steps to reproduce; identify pauses and loading periods.
-- Whether the problem is a crash, visuals, sound, low FPS or stuttering.
-- For bombs/explosions: whether it happens on the first use, on repeated use, or both.
-- The session report ZIP and, if useful, a short video with a matching point in the session.
+Never attach game files, `dnmp_ios.img`, saves or personal information.
 
-Review reports before posting. Do not attach game files, dnmp_ios.img, saves or private personal information.
-Reports stay on your Vita until you manually submit them. Remove old session folders when you no longer need them.
+## Credits
 
-## Known issues and testing priorities
-
-- Heavy fights can remain below 25 FPS. Bomb/explosion stutters and first-use sound/resource pauses remain.
-- Loading can be slow. An episode-transition warning was observed in earlier builds even though play continued.
-- Full-game, every-boss and every-device compatibility has not been established.
-- Test multiple levels, save/load, death/retry, episode transitions and longer sessions.
-
-Three-core vertex work and the existing tested optimizations remain. The unused experimental animation
-accumulator cache is disabled by default. Do not change developer optimization switches during a comparison.
+Runtime projects: [kubridge](https://github.com/bythos14/kubridge), [vitaGL](https://github.com/Rinnegatamante/vitaGL),
+libogg/libvorbis (Xiph.Org), VitaSDK. Duke Nukem: Manhattan Project is a trademark of its owners; this project is not
+affiliated with or endorsed by them.
 
 ## Package verification
 
-VPK SHA256: c3269c489af0288ba3ce534d061d838642af3dfc88b32b7d065bd3086b373174
-VPK size: 808945 bytes.
-
-The release provides the VPK. This repository provides the README and image-preparation scripts.
-Private runtime source, symbols, logs and game files are not release assets.
+VPK SHA256: 9e94cdef03cb138aa4ea4346f4545c5024175e83b3aba867fcd8ecf041d426ce
+VPK size: 890064 bytes.
